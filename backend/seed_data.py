@@ -16,7 +16,7 @@ def seed():
         if not db.query(User).first():
             admin = User(
                 username="admin",
-                password_hash=get_password_hash("admin123"),
+                password_hash=get_password_hash("MinhTriLibrary@2026"),
                 role="admin",
             )
             librarian = User(

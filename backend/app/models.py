@@ -25,7 +25,7 @@ class User(Base):
     id = Column(Integer, primary_key=True, index=True)
     username = Column(String(50), unique=True, index=True, nullable=False)
     password_hash = Column(String(255), nullable=False)
-    role = Column(String(20), nullable=False, default=UserRoleEnum.LIBRARIAN.value)
+    role = Column(String(20), nullable=False, default=UserRoleEnum.LIBRARIAN)
     created_at = Column(DateTime, default=datetime.utcnow)
 
 
