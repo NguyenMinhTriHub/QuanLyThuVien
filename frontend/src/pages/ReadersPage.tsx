@@ -11,11 +11,12 @@ function ReadersPage() {
     full_name: '',
     class_name: '',
     date_of_birth: '',
-    gender: 'Nam'
+    gender: 'Nam',
+    card_expiry_date: ''
   });
 
   const fetchReaders = async () => {
-    const res = await api.get<Reader[]>('/readers');
+    const res = await api.get<Reader[]>('/readers/');
     setReaders(res.data);
   };
 
@@ -25,25 +26,40 @@ function ReadersPage() {
 
   const handleSubmit = async (e: FormEvent) => {
     e.preventDefault();
+    
+    // Tính toán card_expiry_date = ngày hôm nay + 365 ngày
+    const today = new Date();
+    const expiryDate = new Date(today);
+    expiryDate.setFullYear(expiryDate.getFullYear() + 1);
+    const expiryDateStr = expiryDate.toISOString().split('T')[0]; // Format: YYYY-MM-DD
+    
     const payload = {
       full_name: form.full_name,
       class_name: form.class_name,
       date_of_birth: form.date_of_birth,
-      gender: form.gender
+      gender: form.gender,
+      card_expiry_date: expiryDateStr
     };
-    if (form.id) {
-      await api.put(`/readers/${form.id}`, payload);
-    } else {
-      await api.post('/readers', payload);
+    
+    try {
+      if (form.id) {
+        await api.put(`/readers/${form.id}/`, payload);
+      } else {
+        await api.post('/readers/', payload);
+      }
+      setForm({
+        id: 0,
+        full_name: '',
+        class_name: '',
+        date_of_birth: '',
+        gender: 'Nam',
+        card_expiry_date: ''
+      });
+      await fetchReaders();
+    } catch (err: any) {
+      const errorMsg = err.response?.data?.detail || 'Lỗi khi lưu dữ liệu';
+      alert(`❌ ${errorMsg}`);
     }
-    setForm({
-      id: 0,
-      full_name: '',
-      class_name: '',
-      date_of_birth: '',
-      gender: 'Nam'
-    });
-    await fetchReaders();
   };
 
   const handleEdit = (r: Reader) => {
@@ -52,13 +68,14 @@ function ReadersPage() {
       full_name: r.full_name,
       class_name: r.class_name,
       date_of_birth: r.date_of_birth.substring(0, 10),
-      gender: r.gender
+      gender: r.gender,
+      card_expiry_date: r.card_expiry_date?.substring(0, 10) || ''
     });
   };
 
   const handleDelete = async (id: number) => {
     if (!window.confirm('Xóa độc giả này?')) return;
-    await api.delete(`/readers/${id}`);
+    await api.delete(`/readers/${id}/`);
     if (selected?.id === id) setSelected(null);
     await fetchReaders();
   };
@@ -114,7 +131,16 @@ function ReadersPage() {
               <option>Nữ</option>
             </select>
           </div>
-          <div className="flex items-end justify-end">
+          <div>
+            <label className="block text-sm font-medium text-slate-700 mb-1">Hạn thẻ (tự động +1 năm)</label>
+            <input
+              type="date"
+              className="w-full border rounded-md px-3 py-2 text-sm bg-slate-50 cursor-not-allowed"
+              value={form.card_expiry_date}
+              disabled
+            />
+          </div>
+          <div className="flex items-end justify-end col-span-2">
             <button
               type="submit"
               className="px-4 py-2 rounded-md bg-emerald-500 hover:bg-emerald-400 text-sm font-medium text-slate-900"

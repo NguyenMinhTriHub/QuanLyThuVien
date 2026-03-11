@@ -38,6 +38,30 @@ function Layout() {
           >
             Quản lý kho
           </Link>
+          <Link
+            to="/borrow"
+            className={`hover:text-emerald-300 ${
+              location.pathname === '/borrow' ? 'text-emerald-300' : ''
+            }`}
+          >
+            Mượn Sách
+          </Link>
+          <Link
+            to="/return"
+            className={`hover:text-emerald-300 ${
+              location.pathname === '/return' ? 'text-emerald-300' : ''
+            }`}
+          >
+            Trả Sách
+          </Link>
+          <Link
+            to="/statistics"
+            className={`hover:text-emerald-300 ${
+              location.pathname.startsWith('/statistics') ? 'text-emerald-300' : ''
+            }`}
+          >
+            Thống kê
+          </Link>
           <button
             onClick={handleLogout}
             className="ml-4 px-3 py-1.5 rounded-md bg-emerald-500 hover:bg-emerald-400 text-slate-900 font-medium"
@@ -46,7 +70,7 @@ function Layout() {
           </button>
         </nav>
       </header>
-      <main className="flex-1 max-w-6xl w-full mx-auto px-4 py-6">
+      <main className="flex-1 max-w-full w-full mx-auto px-4 py-6">
         <Outlet />
       </main>
     </div>

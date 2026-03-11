@@ -1,4 +1,4 @@
-from datetime import date
+from datetime import date, timedelta
 
 from sqlalchemy.orm import Session
 
@@ -33,12 +33,14 @@ def seed():
                 class_name="CTK45",
                 date_of_birth=date(2003, 1, 15),
                 gender="Nam",
+                card_expiry_date=date.today() + timedelta(days=365),
             )
             reader2 = Reader(
                 full_name="Trần Thị B",
                 class_name="CTK46",
                 date_of_birth=date(2004, 5, 20),
                 gender="Nữ",
+                card_expiry_date=date.today() + timedelta(days=365),
             )
             db.add_all([reader1, reader2])
 

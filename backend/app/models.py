@@ -8,6 +8,8 @@ from sqlalchemy import (
     DateTime,
     Enum,
     ForeignKey,
+    Float,
+    Boolean,
 )
 from sqlalchemy.orm import relationship
 
@@ -17,6 +19,11 @@ from .database import Base
 class UserRoleEnum(str, Enum):
     ADMIN = "admin"
     LIBRARIAN = "librarian"
+
+
+class BookAvailabilityEnum(str, Enum):
+    AVAILABLE = "Available"
+    BORROWED = "Borrowed"
 
 
 class User(Base):
@@ -37,6 +44,9 @@ class Reader(Base):
     class_name = Column(String(50), nullable=False)
     date_of_birth = Column(Date, nullable=False)
     gender = Column(String(10), nullable=False)
+    card_expiry_date = Column(Date, nullable=False)  # Ngày hết hạn thẻ
+
+    borrow_records = relationship("BorrowRecord", back_populates="reader")
 
 
 class Category(Base):
@@ -71,7 +81,25 @@ class BookCopy(Base):
 
     barcode = Column(String(50), primary_key=True, index=True)  # Mã sách (Barcode)
     book_title_id = Column(Integer, ForeignKey("book_titles.id"), nullable=False)
-    status = Column(String(50), nullable=False)  # Tình trạng
+    status = Column(String(50), nullable=False)  # Tình trạng vật lý
+    availability_status = Column(String(20), default=BookAvailabilityEnum.AVAILABLE, nullable=False)  # Available/Borrowed
     import_date = Column(Date, default=date.today, nullable=False)
 
     book_title = relationship("BookTitle", back_populates="copies")
+    borrow_records = relationship("BorrowRecord", back_populates="book_copy")
+
+
+class BorrowRecord(Base):
+    __tablename__ = "borrow_records"
+
+    id = Column(Integer, primary_key=True, index=True)  # Mã phiếu mượn
+    reader_id = Column(Integer, ForeignKey("readers.id"), nullable=False)
+    book_copy_barcode = Column(String(50), ForeignKey("book_copies.barcode"), nullable=False)
+    borrow_date = Column(Date, default=date.today, nullable=False)  # Ngày mượn
+    due_date = Column(Date, nullable=False)  # Ngày hẹn trả
+    return_date = Column(Date, nullable=True)  # Ngày trả thực tế
+    fine_amount = Column(Float, default=0.0, nullable=False)  # Tiền phạt (VND)
+    is_returned = Column(Boolean, default=False, nullable=False)  # Đã trả hay chưa
+
+    reader = relationship("Reader", back_populates="borrow_records")
+    book_copy = relationship("BookCopy", back_populates="borrow_records")

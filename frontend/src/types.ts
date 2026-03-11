@@ -4,6 +4,7 @@ export type Reader = {
   class_name: string;
   date_of_birth: string;
   gender: string;
+  card_expiry_date: string;
 };
 
 export type Category = {
@@ -27,5 +28,6 @@ export type BookCopy = {
   barcode: string;
   book_title_id: number;
   status: string;
+  availability_status: string;
   import_date: string;
 };

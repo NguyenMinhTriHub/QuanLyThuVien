@@ -2,7 +2,7 @@ from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
 from .database import Base, engine
-from .routers import auth, users, readers, categories, book_titles, book_copies
+from .routers import auth, users, readers, categories, book_titles, book_copies, borrows
 
 Base.metadata.create_all(bind=engine)
 
@@ -26,6 +26,7 @@ app.include_router(readers.router)
 app.include_router(categories.router)
 app.include_router(book_titles.router)
 app.include_router(book_copies.router)
+app.include_router(borrows.router)
 
 
 @app.get("/")
